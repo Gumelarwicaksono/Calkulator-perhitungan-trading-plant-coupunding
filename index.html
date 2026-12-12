@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kalkulator Trading - Lot, Pip & Target Trade</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.15);
+      --blue: #3b82f6;
+      --blue-bg: rgba(59, 130, 246, 0.15);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      padding: 20px 14px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-title {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--blue);
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 9px 8px;
+      border-radius: 7px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .trade-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      border-color: var(--blue);
+    }
+
+    .pill.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #042f2e;
+    }
+
+    /* Hasil Ringkasan */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stat-box.highlight-green {
+      background: var(--green-bg);
+      border-color: var(--green);
+    }
+
+    .stat-box.highlight-blue {
+      background: var(--blue-bg);
+      border-color: var(--blue);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 14px;
+      border: 1px solid;
+    }
+
+    .alert-green { background: var(--green-bg); border-color: var(--green); color: #a7f3d0; }
+    .alert-amber { background: var(--amber-bg); border-color: var(--amber); color: #fde68a; }
+    .alert-red   { background: var(--red-bg);   border-color: var(--red);   color: #fecaca; }
+
+    /* Tabel */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    th, td {
+      padding: 10px 8px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    tbody tr {
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    tbody tr.selected-row {
+      background: var(--green-bg);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 0.74rem;
+      font-weight: 600;
+    }
+
+    .badge-ok { background: var(--green-bg); color: var(--green); }
+    .badge-warn { background: var(--amber-bg); color: var(--amber); }
+    .badge-danger { background: var(--red-bg); color: var(--red); }
+
+    .preset-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .preset-btn:hover {
+      color: #fff;
+      border-color: var(--blue);
+    }
+
+    .section-full {
+      margin-top: 18px;
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>📊 Kalkulator Trading: Lot Size, Pip & Target Trade</h1>
+    <p>Sesuaikan Lot Size, Target Pip, dan Pilihan Jumlah Trade sesuai Modal Anda</p>
+  </header>
+
+  <div class="grid">
+    <!-- PANEL INPUT -->
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ Pengaturan Modal & Target</span>
+        <button class="preset-btn" onclick="resetContoh()">Reset Contoh ($15)</button>
+      </div>
+
+      <div class="row-2">
+        <div class="form-group">
+          <label for="modal">Modal Awal ($ USD)</label>
+          <input type="number" id="modal" value="15" min="1" step="any" />
+        </div>
+        <div class="form-group">
+          <label for="targetPersen">Target Profit Total (%)</label>
+          <input type="number" id="targetPersen" value="100" min="1" step="any" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Pilih Jumlah Trade untuk Mencapai Target</label>
+        <div class="trade-pills" id="tradePills">
+          <button class="pill" data-val="1">1x Trade</button>
+          <button class="pill" data-val="2">2x Trade</button>
+          <button class="pill active" data-val="3">3x Trade</button>
+          <button class="pill" data-val="4">4x Trade</button>
+          <button class="pill" data-val="5">5x Trade</button>
+          <button class="pill" data-val="10">10x Trade</button>
+        </div>
+        <input type="number" id="jumlahTrade" value="3" min="1" max="100" step="1" placeholder="Atau ketik jumlah trade custom..." />
+      </div>
+
+      <div class="form-group">
+        <label for="pairPreset">Instrumen / Nilai 1 Pip (untuk 0.01 Lot)</label>
+        <select id="pairPreset" onchange="updatePipValueFromPreset()">
+          <option value="0.10">Forex Major (EUR/USD, GBP/USD) — $0.10 / pip</option>
+          <option value="0.10-gold">XAU/USD Gold (1 pip = 0.10) — $0.10 / pip</option>
+          <option value="0.01">XAU/USD Micro / 1 pip = 0.01 — $0.01 / pip</option>
+          <option value="custom">Custom (Isi Sendiri)</option>
+        </select>
+      </div>
+
+      <div class="form-group" id="customPipGroup" style="display:none;">
+        <label for="pipValue001">Nilai 1 Pip per 0.01 Lot ($ USD)</label>
+        <input type="number" id="pipValue001" value="0.10" min="0.001" step="0.01" />
+      </div>
+
+      <div class="form-group">
+        <label>Mode Penyesuaian</label>
+        <div class="mode-switch">
+          <button class="mode-btn active" id="btnModeLot" onclick="setMode('lot')">Atur Lot → Hitung Pip</button>
+          <button class="mode-btn" id="btnModePip" onclick="setMode('pip')">Atur Pip → Hitung Lot</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="inputLotGroup">
+        <label for="inputLot">Pilih Lot Size</label>
+        <input type="number" id="inputLot" value="0.01" min="0.01" step="0.01" />
+        <div class="preset-bar" style="margin-top:6px; margin-bottom:0;">
+          <button class="preset-btn" onclick="setLotVal(0.01)">0.01</button>
+          <button class="preset-btn" onclick="setLotVal(0.02)">0.02</button>
+          <button class="preset-btn" onclick="setLotVal(0.03)">0.03</button>
+          <button class="preset-btn" onclick="setLotVal(0.05)">0.05</button>
+          <button class="preset-btn" onclick="setLotVal(0.10)">0.10</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="inputPipGroup" style="display:none;">
+        <label for="inputPip">Target Take Profit per Trade (Pip)</label>
+        <input type="number" id="inputPip" value="50" min="1" step="1" />
+        <div class="preset-bar" style="margin-top:6px; margin-bottom:0;">
+          <button class="preset-btn" onclick="setPipVal(15)">15 Pip</button>
+          <button class="preset-btn" onclick="setPipVal(25)">25 Pip</button>
+          <button class="preset-btn" onclick="setPipVal(30)">30 Pip</button>
+          <button class="preset-btn" onclick="setPipVal(50)">50 Pip</button>
+          <button class="preset-btn" onclick="setPipVal(100)">100 Pip</button>
+        </div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="stopLoss">Stop Loss per Trade (Pip) — Opsional utk Cek Risiko</label>
+        <input type="number" id="stopLoss" value="25" min="1" step="1" />
+        <div class="hint">Digunakan untuk menghitung potensi rugi per trade & ketahanan modal.</div>
+      </div>
+    </div>
+
+    <!-- PANEL HASIL -->
+    <div class="card">
+      <div class="card-title">
+        <span>🎯 Hasil Perhitungan (1x Trade & Total)</span>
+        <span class="badge badge-ok" id="badgeMode">Mode: Lot → Pip</span>
+      </div>
+
+      <div class="summary-grid">
+        <div class="stat-box highlight-green">
+          <div class="stat-label">Profit per 1x Trade</div>
+          <div class="stat-val" id="resProfitPerTrade">$5.00</div>
+          <div class="stat-sub" id="resPctPerTrade">+33.3% dari modal awal</div>
+        </div>
+        <div class="stat-box highlight-blue">
+          <div class="stat-label" id="resMainLabel">Target Pip per Trade</div>
+          <div class="stat-val" id="resMainValue">50 Pip</div>
+          <div class="stat-sub" id="resMainSub">Dengan Lot 0.01 ($0.10/pip)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Total Target Profit</div>
+          <div class="stat-val" id="resTotalProfit">$15.00</div>
+          <div class="stat-sub" id="resModalAkhir">Modal Akhir: $30.00</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Ketahanan Modal (MC)</div>
+          <div class="stat-val" id="resKetahanan">150 Pip</div>
+          <div class="stat-sub" id="resSlInfo">SL 25 pip = -$2.50 (R:R 1:2.0)</div>
+        </div>
+      </div>
+
+      <div id="riskAlert" class="alert alert-green">
+        Analisa Risiko akan muncul di sini.
+      </div>
+
+      <div class="card-title" style="margin-top: 6px; font-size:0.95rem;">
+        <span>💡 Saran Penyesuaian Otomatis Sesuai Modal ($<span id="lblModalSaran">15</span>)</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Gaya Trading</th>
+              <th>Risiko / Trade</th>
+              <th>Lot Ideal (SL <span id="lblSlSaran">25</span> Pip)</th>
+              <th>Target Pip</th>
+            </tr>
+          </thead>
+          <tbody id="saranBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL PERBANDINGAN BEBERAPA PILIHAN TRADE -->
+  <div class="card section-full">
+    <div class="card-title">
+      <span>📋 Pilihan Skenario Jumlah Trade (Klik baris untuk memilih)</span>
+      <span style="font-size:0.8rem; color:var(--muted); font-weight:400;" id="tableSubtitle">Menggunakan Lot 0.01</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Jumlah Trade</th>
+            <th>Profit / Trade ($)</th>
+            <th>Profit / Trade (%)</th>
+            <th>Lot Size</th>
+            <th>Butuh Berapa Pip / Trade</th>
+            <th>Status Risiko SL</th>
+          </tr>
+        </thead>
+        <tbody id="scenarioBody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentMode = 'lot'; // 'lot' atau 'pip'
+
+  const el = (id) => document.getElementById(id);
+
+  function getPipValue001() {
+    const preset = el('pairPreset').value;
+    if (preset === 'custom') {
+      return Math.max(0.0001, parseFloat(el('pipValue001').value) || 0.10);
+    }
+    if (preset === '0.01') return 0.01;
+    return 0.10;
+  }
+
+  function updatePipValueFromPreset() {
+    const val = el('pairPreset').value;
+    el('customPipGroup').style.display = val === 'custom' ? 'block' : 'none';
+    calculate();
+  }
+
+  function setMode(mode) {
+    currentMode = mode;
+    el('btnModeLot').classList.toggle('active', mode === 'lot');
+    el('btnModePip').classList.toggle('active', mode === 'pip');
+    el('inputLotGroup').style.display = mode === 'lot' ? 'block' : 'none';
+    el('inputPipGroup').style.display = mode === 'pip' ? 'block' : 'none';
+    el('badgeMode').textContent = mode === 'lot' ? 'Mode: Lot → Pip' : 'Mode: Pip → Lot';
+    calculate();
+  }
+
+  function setLotVal(val) {
+    el('inputLot').value = val;
+    calculate();
+  }
+
+  function setPipVal(val) {
+    el('inputPip').value = val;
+    calculate();
+  }
+
+  function resetContoh() {
+    el('modal').value = 15;
+    el('targetPersen').value = 100;
+    el('jumlahTrade').value = 3;
+    el('pairPreset').value = '0.10';
+    el('customPipGroup').style.display = 'none';
+    el('inputLot').value = 0.01;
+    el('inputPip').value = 50;
+    el('stopLoss').value = 25;
+    setMode('lot');
+    syncPills(3);
+    calculate();
+  }
+
+  function syncPills(val) {
+    document.querySelectorAll('#tradePills .pill').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.val) === parseInt(val));
+    });
+  }
+
+  document.querySelectorAll('#tradePills .pill').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = parseInt(btn.dataset.val);
+      el('jumlahTrade').value = val;
+      syncPills(val);
+      calculate();
+    });
+  });
+
+  ['modal', 'targetPersen', 'jumlahTrade', 'pipValue001', 'inputLot', 'inputPip', 'stopLoss'].forEach(id => {
+    el(id).addEventListener('input', () => {
+      if (id === 'jumlahTrade') syncPills(el('jumlahTrade').value);
+      calculate();
+    });
+  });
+
+  function formatMoney(num) {
+    return '$' + num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function roundLotBroker(lot) {
+    return Math.max(0.01, Math.round(lot * 100) / 100);
+  }
+
+  function calculate() {
+    const modal = Math.max(0.1, parseFloat(el('modal').value) || 0);
+    const targetPersen = Math.max(0.1, parseFloat(el('targetPersen').value) || 0);
+    const jumlahTrade = Math.max(1, parseInt(el('jumlahTrade').value) || 1);
+    const pipVal001 = getPipValue001();
+    const slPip = Math.max(1, parseFloat(el('stopLoss').value) || 25);
+
+    const totalProfit = modal * (targetPersen / 100);
+    const modalAkhir = modal + totalProfit;
+    const profitPerTrade = totalProfit / jumlahTrade;
+    const pctPerTrade = (profitPerTrade / modal) * 100;
+
+    let lotSize, targetPip, exactLot = null;
+
+    if (currentMode === 'lot') {
+      lotSize = Math.max(0.01, parseFloat(el('inputLot').value) || 0.01);
+      const valPerPip = (lotSize / 0.01) * pipVal001;
+      targetPip = profitPerTrade / valPerPip;
+
+      el('resMainLabel').textContent = 'Target Pip per Trade';
+      el('resMainValue').textContent = targetPip.toFixed(1).replace(/\.0$/, '') + ' Pip';
+      el('resMainSub').textContent = `Dengan Lot ${lotSize.toFixed(2)} (${formatMoney(valPerPip)}/pip)`;
+      el('tableSubtitle').textContent = `Menggunakan Lot ${lotSize.toFixed(2)} (${formatMoney(valPerPip)}/pip)`;
+    } else {
+      targetPip = Math.max(1, parseFloat(el('inputPip').value) || 1);
+      const neededDollarPerPip = profitPerTrade / targetPip;
+      exactLot = (neededDollarPerPip / pipVal001) * 0.01;
+      lotSize = roundLotBroker(exactLot);
+      const actualValPerPip = (lotSize / 0.01) * pipVal001;
+      const actualPipNeeded = profitPerTrade / actualValPerPip;
+
+      el('resMainLabel').textContent = 'Lot Size Dibutuhkan';
+      el('resMainValue').textContent = lotSize.toFixed(2) + ' Lot';
+      if (exactLot < 0.01) {
+        el('resMainSub').textContent = `Idealnya ${exactLot.toFixed(4)} lot (min broker 0.01 → cukup ${actualPipNeeded.toFixed(1)} pip)`;
+      } else {
+        el('resMainSub').textContent = `Target ${targetPip} pip | Aktual: ${actualPipNeeded.toFixed(1)} pip (${formatMoney(actualValPerPip)}/pip)`;
+      }
+      el('tableSubtitle').textContent = `Menyesuaikan target ${targetPip} Pip per trade (min 0.01 lot)`;
+    }
+
+    const valPerPipFinal = (lotSize / 0.01) * pipVal001;
+    const ketahananPip = modal / valPerPipFinal;
+    const riskDollar = slPip * valPerPipFinal;
+    const riskPct = (riskDollar / modal) * 100;
+    const rrRatio = profitPerTrade / riskDollar;
+    const maxLoseStreak = Math.floor(modal / riskDollar);
+
+    el('resProfitPerTrade').textContent = formatMoney(profitPerTrade);
+    el('resPctPerTrade').textContent = `+${pctPerTrade.toFixed(1)}% dari modal awal`;
+    el('resTotalProfit').textContent = formatMoney(totalProfit);
+    el('resModalAkhir').textContent = `Modal Akhir: ${formatMoney(modalAkhir)}`;
+    el('resKetahanan').textContent = `${Math.floor(ketahananPip)} Pip`;
+    el('resSlInfo').textContent = `SL ${slPip} pip = -${formatMoney(riskDollar)} (${riskPct.toFixed(1)}% | R:R 1:${rrRatio.toFixed(1)})`;
+
+    // Risk Alert
+    const alertBox = el('riskAlert');
+    if (riskPct <= 5) {
+      alertBox.className = 'alert alert-green';
+      alertBox.innerHTML = `✅ <strong>Risiko Sehat (${riskPct.toFixed(1)}% / trade):</strong> Dengan SL ${slPip} pip, modal tahan hingga <strong>${maxLoseStreak}x SL berturut-turut</strong>.`;
+    } else if (riskPct <= 20) {
+      alertBox.className = 'alert alert-amber';
+      alertBox.innerHTML = `⚠️ <strong>Risiko Menengah-Tinggi (${riskPct.toFixed(1)}% / trade):</strong> Modal tahan <strong>${maxLoseStreak}x SL berturut-turut</strong>. Pastikan disiplin pasang SL ${slPip} pip.`;
+    } else {
+      alertBox.className = 'alert alert-red';
+      alertBox.innerHTML = `🚨 <strong>Overlot / Risiko Sangat Tinggi (${riskPct.toFixed(1)}% / trade):</strong> Ketahanan hanya ${Math.floor(ketahananPip)} pip (max ${maxLoseStreak}x SL). Pertimbangkan tambah jumlah trade atau kecilkan lot.`;
+    }
+
+    // Tabel Saran Otomatis Sesuai Modal
+    el('lblModalSaran').textContent = modal.toFixed(modal % 1 === 0 ? 0 : 2);
+    el('lblSlSaran').textContent = slPip;
+    const styles = [
+      { name: 'Aman (Konservatif)', pct: 2, cls: 'badge-ok' },
+      { name: 'Moderat', pct: 5, cls: 'badge-ok' },
+      { name: 'Agresif', pct: 10, cls: 'badge-warn' }
+    ];
+
+    let saranHtml = '';
+    styles.forEach(s => {
+      const maxRisk$ = modal * (s.pct / 100);
+      const idealDollarPerPip = maxRisk$ / slPip;
+      const calcLot = (idealDollarPerPip / pipVal001) * 0.01;
+      const usedLot = roundLotBroker(calcLot);
+      const usedValPip = (usedLot / 0.01) * pipVal001;
+      const pipNeeded = profitPerTrade / usedValPip;
+      const note = calcLot < 0.01 ? ' (min 0.01)' : '';
+
+      saranHtml += `
+        <tr>
+          <td><span class="badge ${s.cls}">${s.name}</span></td>
+          <td>${s.pct}% (${formatMoney(maxRisk$)})</td>
+          <td><strong>${usedLot.toFixed(2)}</strong>${note}</td>
+          <td>${pipNeeded.toFixed(1)} Pip</td>
+        </tr>
+      `;
+    });
+    el('saranBody').innerHTML = saranHtml;
+
+    // Tabel Skenario Beberapa Pilihan Trade
+    const baseOptions = [1, 2, 3, 4, 5, 8, 10, 15, 20];
+    if (!baseOptions.includes(jumlahTrade)) {
+      baseOptions.push(jumlahTrade);
+      baseOptions.sort((a, b) => a - b);
+    }
+
+    let scenHtml = '';
+    baseOptions.forEach(n => {
+      const pTrade = totalProfit / n;
+      const pPct = (pTrade / modal) * 100;
+      let rowLot, rowPip;
+
+      if (currentMode === 'lot') {
+        rowLot = lotSize;
+        const vPip = (rowLot / 0.01) * pipVal001;
+        rowPip = pTrade / vPip;
+      } else {
+        const req$PerPip = pTrade / targetPip;
+        const rawLot = (req$PerPip / pipVal001) * 0.01;
+        rowLot = roundLotBroker(rawLot);
+        const vPip = (rowLot / 0.01) * pipVal001;
+        rowPip = pTrade / vPip;
+      }
+
+      const rowRisk$ = slPip * ((rowLot / 0.01) * pipVal001);
+      const rowRiskPct = (rowRisk$ / modal) * 100;
+      let riskBadge = `<span class="badge badge-ok">Aman (${rowRiskPct.toFixed(1)}%)</span>`;
+      if (rowRiskPct > 20) riskBadge = `<span class="badge badge-danger">Tinggi (${rowRiskPct.toFixed(1)}%)</span>`;
+      else if (rowRiskPct > 5) riskBadge = `<span class="badge badge-warn">Sedang (${rowRiskPct.toFixed(1)}%)</span>`;
+
+      const isSelected = n === jumlahTrade ? 'selected-row' : '';
+      scenHtml += `
+        <tr class="${isSelected}" onclick="selectScenario(${n})">
+          <td><strong>${n}x Trade</strong> ${n === jumlahTrade ? '👈' : ''}</td>
+          <td>${formatMoney(pTrade)}</td>
+          <td>+${pPct.toFixed(1)}%</td>
+          <td>${rowLot.toFixed(2)} Lot</td>
+          <td><strong>${rowPip.toFixed(1)} Pip</strong></td>
+          <td>${riskBadge}</td>
+        </tr>
+      `;
+    });
+    el('scenarioBody').innerHTML = scenHtml;
+  }
+
+  function selectScenario(n) {
+    el('jumlahTrade').value = n;
+    syncPills(n);
+    calculate();
+  }
+
+  // Jalankan perhitungan awal
+  calculate();
+</script>
+</body>
+</html>
